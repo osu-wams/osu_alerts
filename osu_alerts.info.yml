@@ -1,0 +1,8 @@
+name: OSU Alerts
+type: module
+description: OSU Rave Alerts Module
+core: 8.x
+package: osu_alerts
+dependencies:
+  - block
+version: 1.0

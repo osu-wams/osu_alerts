@@ -1,0 +1,14 @@
+{% if alerts %}
+  <div class="alerts-container" style="display: flex; justify-content: center; align-items: center;">
+    <i class="fa fa-exclamation-triangle fa-3x"></i>
+    <div id="alerts-content" class="alerts-content">
+      {% for alert in alerts %}
+        <p id="alert-title">{{ alert.title|e }}</p>
+        <p id="alert-description">{{ alert.description|e }}</p>
+      {% endfor %}
+    </div>
+    <i class="fa fa-exclamation-triangle fa-3x"></i>
+  </div>
+{% else %}
+  <div class="alerts-container" style="display: none !important;"></div>
+{% endif %}

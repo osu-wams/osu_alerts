@@ -1,0 +1,5 @@
+osu_alerts:
+  version: 1.x
+  css:
+    theme:
+      css/osu_alerts.css: {}

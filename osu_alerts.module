@@ -1,0 +1,42 @@
+<?php
+
+/**
+ * @file
+ * Contains osu_alerts.module.
+ */
+
+use Drupal\Core\Routing\RouteMatchInterface;
+
+/**
+ * Implements hook_help().
+ */
+function osu_alerts_help($route_name, RouteMatchInterface $route_match) {
+  switch ($route_name) {
+    // Main module help for the osu_alerts module.
+    case 'help.page.osu_alerts':
+      $output = '';
+      $output .= '<h3>' . t('About') . '</h3>';
+      $output .= '<p>' . t('OSU Rave Alerts Module') . '</p>';
+      return $output;
+
+    default:
+  }
+}
+
+/**
+ * Implements hook_theme().
+ */
+function osu_alerts_theme() {
+  return [
+    'osu_alerts_feed' => [
+      'variables' => [
+        'alerts' => [],
+        'attributes' => [
+          'class' => [
+            'osu-alerts-block',
+          ],
+        ],
+      ],
+    ],
+  ];
+}

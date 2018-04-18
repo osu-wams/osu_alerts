@@ -1,0 +1,18 @@
+.alerts-container {
+  background-color: #af292e;
+  color: #fff;
+  padding: 2rem 1.5rem;
+  font-size: 1.2rem;
+}
+
+.alerts-container i {
+  margin: 0 10px;
+}
+
+.alerts-container p {
+  margin-bottom: 0;
+}
+
+.alerts-content {
+  text-align: center;
+}
