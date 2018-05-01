@@ -25,6 +25,12 @@ class FeedParser {
     $xml = $this->parseFeed($feedUrl);
     $xml = simplexml_load_string($xml);
 
+    $alertStatus = \Drupal::state()->get('alert_status');
+    if (!isset($alertStatus)) {
+      \Drupal::state()->set('alert_status', 'inactive');
+      $alertStatus = \Drupal::state()->get('alert_status');
+    }
+
     $alerts = [];
     if ($xml !== FALSE) {
       foreach ($xml->channel->item as $alert) {
@@ -35,7 +41,22 @@ class FeedParser {
       }
     }
 
+    if (!empty($alerts)) {
+      if ($alertStatus !== 'active') {
+        \Drupal::state()->set('alert_status', 'active');
+        \Drupal\Core\Cache\Cache::invalidateTags(array('OSU_ALERTS'));
+      }
+    } else {
+      if ($alertStatus !== 'inactive') {
+        \Drupal::state()->set('alert_status', 'inactive');
+        \Drupal\Core\Cache\Cache::invalidateTags(array('OSU_ALERTS'));
+      }
+    }
+
     $build = [
+      '#cache' => [
+        'tags' => ['OSU_ALERTS'],
+      ],
       '#theme' => 'osu_alerts_feed',
       '#attached' => [
         'library' => [
