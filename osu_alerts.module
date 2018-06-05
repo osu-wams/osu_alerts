@@ -30,6 +30,7 @@ function osu_alerts_theme() {
   return [
     'osu_alerts_feed' => [
       'variables' => [
+        'osu_alerts_feed_url' => NULL,
         'alerts' => [],
         'attributes' => [
           'class' => [
