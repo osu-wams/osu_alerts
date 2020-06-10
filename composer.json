@@ -1,0 +1,15 @@
+{
+  "name": "osuws/osu_alerts",
+  "description": "Connection into the Alert system for Drupal.",
+  "minimum-stability": "stable",
+  "license": "GPL-2.0-or-later",
+  "authors": [
+    {
+      "name": "Matthew Brabham",
+      "email": "matthew.brabham@oregonstate.edu"
+    }
+  ],
+  "require": {
+
+  }
+}

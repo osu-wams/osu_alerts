@@ -2,6 +2,8 @@
 
 namespace Drupal\osu_alerts;
 
+use Drupal;
+use Drupal\Core\Cache\Cache;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\RequestException;
 
@@ -25,10 +27,10 @@ class FeedParser {
     $xml = $this->parseFeed($feedUrl);
     $xml = simplexml_load_string($xml);
 
-    $alertStatus = \Drupal::state()->get('alert_status');
+    $alertStatus = Drupal::state()->get('alert_status');
     if (!isset($alertStatus)) {
-      \Drupal::state()->set('alert_status', 'inactive');
-      $alertStatus = \Drupal::state()->get('alert_status');
+      Drupal::state()->set('alert_status', 'inactive');
+      $alertStatus = Drupal::state()->get('alert_status');
     }
 
     $alerts = [];
@@ -43,17 +45,18 @@ class FeedParser {
 
     if (!empty($alerts)) {
       if ($alertStatus !== 'active') {
-        \Drupal::state()->set('alert_status', 'active');
-        \Drupal\Core\Cache\Cache::invalidateTags(array('OSU_ALERTS'));
+        Drupal::state()->set('alert_status', 'active');
+        Cache::invalidateTags(['OSU_ALERTS']);
       }
-    } else {
+    }
+    else {
       if ($alertStatus !== 'inactive') {
-        \Drupal::state()->set('alert_status', 'inactive');
-        \Drupal\Core\Cache\Cache::invalidateTags(array('OSU_ALERTS'));
+        Drupal::state()->set('alert_status', 'inactive');
+        Cache::invalidateTags(['OSU_ALERTS']);
       }
     }
 
-    $build = [
+    return [
       '#cache' => [
         'tags' => ['OSU_ALERTS'],
       ],
@@ -65,8 +68,6 @@ class FeedParser {
       ],
       '#alerts' => $alerts,
     ];
-
-    return $build;
   }
 
   /**
@@ -83,9 +84,7 @@ class FeedParser {
       // Try to request the feed.
       $client = new Client();
       $request = $client->get($feedUrl, ['headers' => ['Accept' => 'application/xml']]);
-      $response = $request->getBody()->getContents();
-
-      return $response;
+      return $request->getBody()->getContents();
     }
     catch (RequestException $e) {
       // Log the failed request to watchdog.

@@ -34,8 +34,8 @@ class OsuAlertsBlock extends BlockBase implements ContainerFactoryPluginInterfac
    */
   public function defaultConfiguration() {
     return [
-        'osu_alerts_feed_url' => $this->t(''),
-      ] + parent::defaultConfiguration();
+      'osu_alerts_feed_url' => '',
+    ] + parent::defaultConfiguration();
 
   }
 
@@ -74,7 +74,7 @@ class OsuAlertsBlock extends BlockBase implements ContainerFactoryPluginInterfac
     return [
       '#lazy_builder' => [
         'osu_alerts.feed_parser:getAlerts',
-        [$feedUrl]
+        [$feedUrl],
       ],
       '#create_placeholder' => TRUE,
       '#cache' => [
