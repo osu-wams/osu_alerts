@@ -1,18 +1,44 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Drupal\osu_alerts;
 
-use Drupal;
 use Drupal\Core\Cache\Cache;
-use GuzzleHttp\Client;
-use GuzzleHttp\Exception\RequestException;
+use Drupal\Core\DependencyInjection\AutowireTrait;
+use Drupal\Core\Logger\LoggerChannelTrait;
+use Drupal\Core\Security\TrustedCallbackInterface;
+use Drupal\Core\State\StateInterface;
+use GuzzleHttp\ClientInterface;
+use GuzzleHttp\Exception\GuzzleException;
 
 /**
- * Class FeedParser.
+ * Request, parse, and return a feed of alerts.
  *
- * @package Drupal\osu_alerts\FeedParser
+ * @package Drupal\osu_alerts
  */
-class FeedParser {
+class FeedParser implements TrustedCallbackInterface {
+
+  use LoggerChannelTrait;
+  use AutowireTrait;
+
+  /**
+   * The Constructor.
+   *
+   * @param \GuzzleHttp\ClientInterface $httpClient
+   *   The HTTP CLient.
+   */
+  public function __construct(
+    private readonly ClientInterface $httpClient,
+    private readonly StateInterface $state,
+  ) {}
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function trustedCallbacks(): array {
+    return ['getAlerts'];
+  }
 
   /**
    * Renders a template displaying active Rave alerts.
@@ -23,20 +49,20 @@ class FeedParser {
    * @return array
    *   A render array for active Rave alerts
    */
-  public function getAlerts($feedUrl) {
+  public function getAlerts(string $feedUrl): array {
     $xml = $this->parseFeed($feedUrl);
     $xml = simplexml_load_string($xml);
 
-    $alertStatus = Drupal::state()->get('alert_status');
+    $alertStatus = $this->state->get('alert_status');
     if (!isset($alertStatus)) {
-      Drupal::state()->set('alert_status', 'inactive');
-      $alertStatus = Drupal::state()->get('alert_status');
+      $this->state->set('alert_status', 'inactive');
+      $alertStatus = $this->state->get('alert_status');
     }
 
     $alerts = [];
     if ($xml !== FALSE) {
       foreach ($xml->channel->item as $alert) {
-        $alertActive = strpos($alert->title, 'All Clear') === FALSE;
+        $alertActive = !str_contains($alert->title->__toString(), 'All Clear');
         if ($alertActive) {
           $alerts[] = $alert;
         }
@@ -45,29 +71,17 @@ class FeedParser {
 
     if (!empty($alerts)) {
       if ($alertStatus !== 'active') {
-        Drupal::state()->set('alert_status', 'active');
+        $this->state->set('alert_status', 'active');
         Cache::invalidateTags(['OSU_ALERTS']);
       }
     }
     else {
       if ($alertStatus !== 'inactive') {
-        Drupal::state()->set('alert_status', 'inactive');
+        $this->state->set('alert_status', 'inactive');
         Cache::invalidateTags(['OSU_ALERTS']);
       }
     }
-
-    return [
-      '#cache' => [
-        'tags' => ['OSU_ALERTS'],
-      ],
-      '#theme' => 'osu_alerts_feed',
-      '#attached' => [
-        'library' => [
-          'osu_alerts/osu_alerts',
-        ],
-      ],
-      '#alerts' => $alerts,
-    ];
+    return $alerts;
   }
 
   /**
@@ -79,16 +93,16 @@ class FeedParser {
    * @return bool|string
    *   Returns an XML string of feed data
    */
-  private function parseFeed($feedUrl) {
+  private function parseFeed(string $feedUrl): bool | string {
     try {
       // Try to request the feed.
-      $client = new Client();
-      $request = $client->get($feedUrl, ['headers' => ['Accept' => 'application/xml']]);
+      $request = $this->httpClient->request('GET', $feedUrl, ['headers' => ['Accept' => 'application/xml']]);
       return $request->getBody()->getContents();
     }
-    catch (RequestException $e) {
+    catch (GuzzleException $e) {
       // Log the failed request to watchdog.
-      watchdog_exception('osu_alerts', $e);
+      $this->getLogger('osu_alerts')
+        ->error('Error retrieving data from Rss feed: ' . $e->getMessage());
     }
 
     return FALSE;

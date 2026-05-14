@@ -1,0 +1,16 @@
+{% if alerts %}
+  <div class="alerts-container" style="display: flex; justify-content: center; align-items: center;">
+    <i class="fa fa-exclamation-triangle fa-3x"></i>
+    <div id="alerts-content" class="alerts-content">
+      {% for alert in alerts %}
+        {{ include('osu_alerts:alert', {
+          title: alert.title,
+          description: alert.description,
+        }, with_context = false) }}
+      {% endfor %}
+    </div>
+    <i class="fa fa-exclamation-triangle fa-3x"></i>
+  </div>
+{% else %}
+  <div class="alerts-container" style="display: none !important;"></div>
+{% endif %}

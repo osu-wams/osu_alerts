@@ -1,15 +1,35 @@
 {
-  "name": "osuws/osu_alerts",
-  "description": "Connection into the Alert system for Drupal.",
-  "minimum-stability": "stable",
-  "license": "GPL-2.0-or-later",
-  "authors": [
-    {
-      "name": "Matthew Brabham",
-      "email": "matthew.brabham@oregonstate.edu"
+    "name": "osuws/osu_alerts",
+    "description": "Connection into the Alert system for Drupal.",
+    "minimum-stability": "stable",
+    "license": "GPL-2.0-or-later",
+    "authors": [
+        {
+            "name": "Matthew Brabham",
+            "email": "matthew.brabham@oregonstate.edu"
+        }
+    ],
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    },
+    "scripts": {
+        "cs-checkstyle": "phpcs -q --report=checkstyle",
+        "phpcs": "phpcs",
+        "phpcbf": "phpcbf",
+        "twigcs": "twigcs"
+    },
+    "require": {
+        "ext-simplexml": "*"
+    },
+    "require-dev": {
+        "drupal/coder": "^9.0",
+        "dealerdirect/phpcodesniffer-composer-installer": "^1.2",
+        "squizlabs/php_codesniffer": "^4.0",
+        "friendsoftwig/twigcs": "^6.6",
+        "drupol/phpcsfixer-configs-drupal": "^2.2",
+        "friendsofphp/php-cs-fixer": "^3.95"
     }
-  ],
-  "require": {
-
-  }
 }

@@ -1,0 +1,9 @@
+name: Alert
+props:
+  type: object
+  properties:
+    alerts:
+      type: array
+      items:
+        type: object
+

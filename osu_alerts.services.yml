@@ -1,4 +1,5 @@
 services:
   osu_alerts.feed_parser:
     class: Drupal\osu_alerts\FeedParser
-    arguments: []
+    autowire: true
+    arguments: [ ]

@@ -1,22 +1,34 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Drupal\osu_alerts\Plugin\Block;
 
+use Drupal\core\block\Attribute\Block;
 use Drupal\Core\Block\BlockBase;
-use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Provides an 'OSU Alerts Feed' block.
- *
- * @Block(
- *   id = "osu_alerts_block",
- *   admin_label = @Translation("OSU Alerts"),
- *   category = @Translation("OSU Alerts")
- * )
  */
+#[Block(
+  id: 'osu_alerts_block',
+  admin_label: new TranslatableMarkup('OSU Alerts'),
+  category: new TranslatableMarkup('OSU Alerts'),
+)]
 class OsuAlertsBlock extends BlockBase implements ContainerFactoryPluginInterface {
+
+  /**
+   * Constructs a new OsuAlertsBlock object.
+   *
+   * @param array $configuration
+   * @param $plugin_id
+   * @param $plugin_definition
+   */
+  public function __construct(array $configuration, $plugin_id, $plugin_definition) {}
 
   /**
    * {@inheritdoc}
@@ -32,11 +44,10 @@ class OsuAlertsBlock extends BlockBase implements ContainerFactoryPluginInterfac
   /**
    * {@inheritdoc}
    */
-  public function defaultConfiguration() {
+  public function defaultConfiguration(): array {
     return [
       'osu_alerts_feed_url' => '',
     ] + parent::defaultConfiguration();
-
   }
 
   /**
@@ -60,16 +71,16 @@ class OsuAlertsBlock extends BlockBase implements ContainerFactoryPluginInterfac
   /**
    * {@inheritdoc}
    */
-  public function blockSubmit($form, FormStateInterface $form_state) {
+  public function blockSubmit($form, FormStateInterface $form_state): void {
     $this->configuration['osu_alerts_feed_url'] = $form_state->getValue('osu_alerts_feed_url');
   }
 
   /**
    * {@inheritdoc}
    */
-  public function build() {
+  public function build(): array {
     $feedUrl = $this->configuration['osu_alerts_feed_url'];
-    \Drupal::service('page_cache_kill_switch')->trigger();
+//    \Drupal::service('page_cache_kill_switch')->trigger();
 
     return [
       '#lazy_builder' => [
